@@ -46,6 +46,34 @@
 客服或运营查看处理建议
 ```
 
+## 项目截图
+
+> 以下图片为基于项目设计生成的 Demo / Prototype 展示图，不包含真实用户订单或隐私数据。
+
+### 整体流程
+
+![workflow overview](screenshots/workflow-overview.png)
+
+### Dify Agent 规则设计
+
+![dify agent rules](screenshots/dify-agent-rules.png)
+
+### 影刀 RPA 流程
+
+![yingdao rpa flow](screenshots/yingdao-rpa-flow.png)
+
+### 工单处理结果示例
+
+![excel ticket result](screenshots/excel-ticket-result.png)
+
+### 客服后台原型示意
+
+![ticket list prototype](screenshots/modao-ticket-list.png)
+
+![ticket detail prototype](screenshots/modao-ticket-detail.png)
+
+![ai suggestion prototype](screenshots/modao-ai-suggestion.png)
+
 ## 已完成内容
 
 - 梳理数码配件电商售前售后业务流程。
@@ -78,4 +106,3 @@
 ## 合规与边界
 
 本项目为个人学习与作品集 Demo，不接入真实订单系统，不处理真实用户隐私数据，不自动退款、自动赔偿或替代人工客服。高风险场景只生成处理建议，并引导转人工处理。
-
