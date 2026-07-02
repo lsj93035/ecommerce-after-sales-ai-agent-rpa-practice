@@ -1,0 +1,21 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+*.key
+*.token
+
+# Runtime / generated
+logs/
+*.log
+__pycache__/
+node_modules/
+dist/
+build/
+
