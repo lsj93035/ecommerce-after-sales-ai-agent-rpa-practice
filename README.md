@@ -1,126 +1,111 @@
-# Ecommerce After-sales AI Agent RPA Practice
+# 企业级 AI 电商售后 Agent
 
-基于 Dify + 影刀 RPA 的电商售后工单自动化处理系统实践项目。
+基于 Dify + RAG + 影刀 RPA 的数码配件电商售后工单自动化项目。
 
-本项目面向数码配件电商店铺售前售后场景，设计 AI 客服 Agent 与 RPA 工单自动处理流程，实现从售后工单读取、AI 分类判断、风险识别、转人工判断到结果回写的自动化闭环。当前 Dify Agent 与影刀 RPA 流程已跑通，墨刀后台原型为后续产品化规划。
+本仓库是在原有“Excel → 影刀 → Dify → Excel”演示版基础上的企业级完善版。项目不接入真实小米订单、CRM 或售后工单系统，而是使用小米官网公开售后资料、合成订单和本地模拟企业接口，验证完整的产品设计、风险控制和自动化闭环。
 
-## 项目定位
+## 解决的问题
 
-传统电商售后客服场景中，退款退货、物流发货、商品安全、投诉纠纷、订单查询等问题数量多、重复度高，但又存在高风险场景，不能完全交给 AI 自由回答。
+- 客服重复处理大量物流、退换货、保修和产品咨询。
+- 不同客服对退款、投诉、商品安全等高风险问题的处理口径不一致。
+- 单纯聊天机器人无法记录处理状态，也不能稳定地把结果交给客服继续处理。
+- AI 不能直接编造订单状态、赔偿金额或售后结论。
 
-本项目将 Dify AI Agent 作为智能分析模块，影刀 RPA 作为工单批处理执行模块，形成一个可演示的 AI 售后工单处理 Demo。墨刀后台原型用于说明后续产品化形态，当前未作为已完成模块展示。
-
-## 核心目标
-
-- 搭建数码配件店铺售前售后知识库。
-- 通过 Dify Agent 实现工单问题理解、分类、风险等级判断和推荐话术生成。
-- 通过 Prompt、知识库约束、兜底规则和转人工规则控制 AI 输出边界。
-- 使用影刀 RPA 批量读取 Excel 工单并调用 AI 能力。
-- 将 AI 处理结果回写到工单表，方便客服/运营查看。
-- 规划客服后台原型，展示后续产品化落地形态。
-
-## 技术栈与工具
-
-- Dify
-- DeepSeek Chat
-- SiliconFlow Embedding / Rerank
-- 影刀 RPA
-- Excel
-- 墨刀（规划中，未作为已跑通模块）
-
-## 系统流程
+## 企业级处理链路
 
 ```text
-待处理工单 Excel
+售后工单 Excel
     ↓
-影刀 RPA 循环读取工单
+影刀 RPA 逐行读取
     ↓
-生成 Dify 请求体
+构造请求并调用 Agent / 本地企业适配层
     ↓
-调用 Dify AI Agent
+问题分类 → 风险评估 → 小米官方知识库检索 → 回答生成
     ↓
-返回问题分类 / 风险等级 / 转人工判断 / 推荐话术
+置信度与规则检查
+    ├─ 低风险：生成客服回复
+    ├─ 中风险：人工审核草稿
+    └─ 高风险：拒答、转人工或降级
     ↓
-影刀 RPA 写回 Excel
-    ↓
-客服或运营查看处理建议
+结果逐行写回 Excel并记录日志
 ```
 
-## 项目截图与运行证据
+项目重点是工单预处理和风险分流，不是让 AI 自动执行退款、赔偿或修改订单。
 
-> 截图不包含真实用户订单或隐私数据。Dify 配置、影刀流程和 Excel 结果为本项目真实跑通材料；墨刀相关图片为后续原型规划示意。
+## 升级内容
 
-### Dify Agent 配置截图
+相比原始 Demo，本版本增加了：
 
-![dify real config](screenshots/dify-agent-real-config.png)
+- 小米官方售后知识库及 Markdown/RAG 组织方式。
+- 分类、风险等级、拒答、人工审核和转人工策略。
+- 合成订单查询与人工审核草稿接口。
+- RBAC、租户上下文、权限拒绝和审计日志。
+- 幂等键、重试、超时、降级和失败补偿设计。
+- 100 条评测集、接口契约测试和 Excel-RPA 三轮验证。
+- 真实 ShadowBot 个人客户端闭环证据，以及 Dify/RAGFlow 的真实验证边界。
 
-### 影刀 RPA 真实流程截图
+## 真实状态边界
 
-![yingdao real flow](screenshots/yingdao-rpa-real-flow.png)
+- 已真实验证：Dify Cloud 配置与问答、RAGFlow 本地知识库检索、ShadowBot 个人客户端 Excel 流程、本地企业模拟服务和自动化测试。
+- 本地模拟验证：合成订单、人工审核草稿、审计、幂等、权限、租户隔离、重试和降级。
+- 尚未验证：小米真实订单系统、真实 CRM、真实售后工单系统、ShadowBot 企业 API 和无人值守调度。
+- ShadowBot 个人版实际调用的是本地 HTTP 适配器，不能表述为已经调用 Dify API 或小米内部系统。
 
-### 跑通后的 Excel 结果
-
-运行结果文件见：
-
-```text
-data/after_sales_ai_result_v1.xlsx
-```
-
-![excel real result](screenshots/excel-real-result.png)
-
-### 整体流程
-
-![workflow overview](screenshots/workflow-overview.png)
-
-### Dify Agent 规则说明图
-
-![dify agent rules](screenshots/dify-agent-rules.png)
-
-### 影刀 RPA 流程说明图
-
-![yingdao rpa flow](screenshots/yingdao-rpa-flow.png)
-
-### 工单处理结果示例
-
-![excel ticket result](screenshots/excel-ticket-result.png)
-
-### 客服后台原型规划示意
-
-![ticket list prototype](screenshots/modao-ticket-list.png)
-
-![ticket detail prototype](screenshots/modao-ticket-detail.png)
-
-![ai suggestion prototype](screenshots/modao-ai-suggestion.png)
-
-## 已完成内容
-
-- 梳理数码配件电商售前售后业务流程。
-- 基于 Dify 搭建 AI 客服 Agent。
-- 配置商品知识库、售前 FAQ、售后规则和转人工策略。
-- 接入 DeepSeek 对话模型。
-- 使用 SiliconFlow Embedding / Rerank 优化知识库检索链路。
-- 设计退款、投诉、商品安全、隐私越权等高风险场景规则。
-- 跑通影刀 RPA 工单批处理流程，实现 AI 结果写回 Excel。
-- 构建典型测试工单集，验证分类、风险判断和兜底效果。
-- 规划客服后台原型页面，用于后续产品化展示。
-
-## 仓库结构
+## 目录
 
 ```text
 .
-├── README.md
-├── docs
-│   ├── 01-project-background.md
-│   ├── 02-agent-design.md
-│   ├── 03-rpa-workflow.md
-│   ├── 04-ticket-field-design.md
-│   ├── 05-prototype-plan.md
-│   ├── 06-test-cases.md
-│   └── 07-resume-description.md
-└── data
-    └── sample-after-sales-tickets.csv
+├── data/                         原始 Demo 测试数据和结果
+├── docs/                         原始设计文档与企业级验收资料
+│   └── enterprise/               企业级规格、契约、测试报告、评测集
+├── enterprise_demo/              本地标准库企业模拟服务和测试
+├── knowledge_base/xiaomi_rag/    小米官方售后 Markdown 知识库
+├── evidence/                     RPA、工单批量验证和运行证据
+├── screenshots/                  原始 Dify、影刀和 Excel 截图
+└── tools/                        数据和截图辅助脚本
 ```
 
-## 合规与边界
+## 本地运行
 
-本项目为个人学习与作品集 Demo，不接入真实订单系统，不处理真实用户隐私数据，不自动退款、自动赔偿或替代人工客服。高风险场景只生成处理建议，并引导转人工处理。
+在仓库根目录执行：
+
+```powershell
+python enterprise_demo/app.py
+```
+
+服务默认监听 `http://127.0.0.1:8787`。运行测试：
+
+```powershell
+python -m unittest discover -s enterprise_demo -p "test*.py" -v
+```
+
+本地 RPA 适配器：
+
+```powershell
+python enterprise_demo/rpa_adapter.py
+```
+
+## 关键接口
+
+```text
+GET  /health
+GET  /api/v1/xiaomi/orders/{order_id}
+POST /api/v1/xiaomi/review-drafts
+GET  /api/v1/audit/logs
+```
+
+接口只处理合成数据。人工审核接口使用 `idempotency_key`，重复请求不会重复创建草稿，也不会执行真实退款。
+
+## 验证证据
+
+- [企业级项目规格](docs/enterprise/项目一_小米售后Agent_实现与验收.md)
+- [接口契约与测试结果](docs/enterprise/企业接口契约与测试结果.md)
+- [最终测试报告](docs/enterprise/最终测试报告.md)
+- [完成度清单](docs/enterprise/最终完成度清单.md)
+- [ShadowBot Excel 闭环总结](evidence/excel_rpa_loop/final_shadowbot_excel_loop_summary.md)
+- [30 条模拟工单批量结果](evidence/ticket_simulation/ticket_batch_summary.json)
+- [小米知识库摘要](knowledge_base/xiaomi_rag/knowledge_summary.md)
+
+## 合规说明
+
+本项目使用公开资料和合成数据，不包含真实用户订单、手机号、地址、IMEI、银行卡或企业内部数据。高风险场景只输出建议、拒答或人工审核草稿，不自动执行退款、赔偿、改订单、发货或维修结论。生产部署前必须经过企业账号、系统权限、接口凭证、安全审查和真实数据脱敏验证。

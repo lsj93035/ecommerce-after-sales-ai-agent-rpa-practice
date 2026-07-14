@@ -1,0 +1,20 @@
+{
+  "batch_id": "20260714050836",
+  "generated_at": "2026-07-14T05:08:38.509117+00:00",
+  "synthetic_only": true,
+  "total_requests": 35,
+  "generated_unique_mock_tickets": 30,
+  "unique_review_tickets": 15,
+  "ticket_create_responses_201": 15,
+  "ticket_idempotent_replays_200": 5,
+  "action_counts": {
+    "human_review": 20,
+    "auto_reply": 9,
+    "reject": 3,
+    "degrade": 3
+  },
+  "all_adapter_calls_completed": true,
+  "all_ticket_calls_successful": true,
+  "elapsed_ms": 2211,
+  "boundary": "local gateway with synthetic tickets; no Xiaomi/CRM/real ticket system"
+}
